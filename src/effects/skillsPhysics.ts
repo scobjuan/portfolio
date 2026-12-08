@@ -13,10 +13,19 @@ export async function mountSkillsPhysics(
   pills: HTMLElement[],
 ): Promise<() => void> {
   const Matter = (await import('matter-js')).default
-  const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint } = Matter
+  const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint, Sleeping } = Matter
 
-  // Switch the layout first so the container is measured in its physics size.
-  container.classList.add('is-physics')
+  // The pile keeps the height it has in the normal flow: absolute pills would otherwise
+  // collapse it to its CSS minimum, shifting the sections below and leaving too little
+  // room for every pill on narrow desktops. Measured again whenever the width changes.
+  const lockFlowHeight = () => {
+    container.classList.remove('is-physics')
+    container.style.height = ''
+    const flowHeight = container.clientHeight
+    container.classList.add('is-physics')
+    container.style.height = `${flowHeight}px`
+  }
+  lockFlowHeight()
 
   const engine = Engine.create({
     enableSleeping: true,
@@ -109,32 +118,36 @@ export async function mountSkillsPhysics(
   )
   observer.observe(container)
 
-  const resize = new ResizeObserver(() => {
-    const nextWidth = container.clientWidth
-    const nextHeight = container.clientHeight
-    if (nextWidth === width && nextHeight === height) return
-    width = nextWidth
-    height = nextHeight
+  // A window listener rather than a ResizeObserver: re-locking the height inside an
+  // observer callback would resize the observed element and trigger a loop error.
+  const onResize = () => {
+    if (container.clientWidth === width) return
+    lockFlowHeight()
+    width = container.clientWidth
+    height = container.clientHeight
     buildWalls()
     for (const { body, added } of entries) {
       if (!added) continue
+      // Resting bodies sleep: wake them so they fall onto the moved floor.
+      Sleeping.set(body, false)
       const { x, y } = body.position
       if (x > width || x < 0 || y > height) {
         Body.setPosition(body, { x: gsap.utils.clamp(40, Math.max(41, width - 40), x), y: 0 })
       }
     }
-  })
-  resize.observe(container)
+  }
+  window.addEventListener('resize', onResize)
 
   return () => {
     spawn.kill()
     pause()
     observer.disconnect()
-    resize.disconnect()
+    window.removeEventListener('resize', onResize)
     Mouse.clearSourceEvents(mouse)
     Composite.clear(engine.world, false)
     Engine.clear(engine)
     container.classList.remove('is-physics')
+    container.style.height = ''
     for (const { el } of entries) {
       el.style.transform = ''
       el.style.opacity = ''

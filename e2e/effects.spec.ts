@@ -48,10 +48,17 @@ test.describe('desktop effects', () => {
       )
     const before = await positions()
 
-    // Grab the pill under the pointer (whichever is on top) and pull it upwards.
-    const box = (await page.locator('.skills__pile').boundingBox())!
-    const x = box.x + box.width / 2
-    const y = box.y + box.height - 50
+    // Grab the lowest pill inside the viewport (the pile can be taller than the screen)
+    // and pull it upwards.
+    const { x, y } = await page.locator('.pill').evaluateAll((nodes) => {
+      const centers = nodes
+        .map((node) => {
+          const rect = node.getBoundingClientRect()
+          return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        })
+        .filter((center) => center.y > 0 && center.y < window.innerHeight - 20)
+      return centers.reduce((lowest, center) => (center.y > lowest.y ? center : lowest))
+    })
     await page.mouse.move(x, y)
     await page.mouse.down()
     await page.mouse.move(x, y - 250, { steps: 12 })
