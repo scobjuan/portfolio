@@ -30,9 +30,9 @@ pnpm dev
 
 ## Configuration
 
-| Variable        | Purpose                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `VITE_SITE_URL` | Public origin of the site, without trailing slash. Used for canonical URLs, Open Graph tags, `sitemap.xml` and `robots.txt`. See `.env.example`. |
+| Variable        | Purpose                                                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SITE_URL` | Public origin of the site, without trailing slash. Used for canonical URLs, Open Graph tags, `sitemap.xml` and `robots.txt`. Defaults to `https://juescobare.com`. See `.env.example`. |
 
 ## Structure
 

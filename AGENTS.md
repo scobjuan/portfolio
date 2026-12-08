@@ -85,8 +85,8 @@ Visual reference: `docs/design/` (static HTML mockups of every section, the mobi
 - [x] Phase 4 - Polish (v0.5.0): mobile, accessibility, performance, prerender, meta/OG, sitemap, E2E and axe passing.
 - [x] Phase 5 - Heavy effects (v0.6.0): matter.js physics in Skills and OGL WebGL distortion on the project preview, lazy loaded and disabled on touch or with reduced motion.
 - [ ] Phase 6 - Deployment, CI/CD and real content:
-  - Cloudflare (Workers static assets or Pages), domain, real data.
-  - GitHub Actions: `ci.yml` (lint, types, unit, build, E2E and commitlint on PRs) and `deploy.yml` (preview per PR and production on `main` or a `vX.Y.Z` tag, using `wrangler-action`; secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`). `main` protected, requiring green CI.
+  - Cloudflare Workers static assets, domain `juescobare.com`, real data.
+  - GitHub Actions: `ci.yml` (lint, types, unit, build, E2E and commitlint on PRs) and `deploy.yml` (preview per PR and production on `main` after CI, using `wrangler-action`; secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`). `main` protected, requiring green CI.
   - GitHub Release with CHANGELOG notes when a tag is published.
   - VPS portability: serve `dist/` with Nginx or Caddy; alternative rsync-over-SSH deploy job, disabled until a server exists.
 
@@ -94,16 +94,24 @@ Visual reference: `docs/design/` (static HTML mockups of every section, the mobi
 
 - Phase in progress: Phase 5 is closed (v0.6.0). The next one is Phase 6 (deployment, CI/CD and real content).
 - Done in Phase 5: matter.js physics for the Skills pile (`src/effects/skillsPhysics.ts`: pills fall in one by one, can be dragged and thrown, cursor label "Arrastra", simulation runs only while the section is on screen) and OGL WebGL distortion on the project preview (`src/effects/projectPreviewGL.ts`: wave and RGB split driven by pointer speed, distorted cross-fade between projects). Both are separate chunks fetched with `import()` when their section is reached, only for a mouse pointer without reduced motion; otherwise the static pile (GSAP drop-in) and the CSS preview stay. E2E coverage in `e2e/effects.spec.ts`.
-- Next step: Phase 6 - Cloudflare deployment, GitHub Actions (`ci.yml`, `deploy.yml`), GitHub Release notes, VPS portability and real content. Needs the domain and the Cloudflare secrets from the owner.
-- Done in Phase 6 so far (committed 2026-12-07): real profile, skills, experience and the four projects (Vue Warden, TicketBoost, Polla mundialista, LithiumNvim) with screenshots; `images` support in the project page, list, preview and WebGL effect; the results section is hidden when a project has none.
+- Next step: the first deploy. Push `main` (the owner decides when): `deploy.yml` runs CI and then `wrangler deploy`, which creates the `portfolio` Worker and attaches `juescobare.com`. Then check the site, the 404 status and the first pull request preview.
+- Done in Phase 6 so far:
+  - 2026-12-07: real profile, skills, experience and the four projects (Vue Warden, TicketBoost, Polla mundialista, LithiumNvim) with screenshots; `images` support in the project page, list, preview and WebGL effect; the results section is hidden when a project has none.
+  - 2026-12-08: domain `juescobare.com` bought on Cloudflare Registrar; repository secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers", zone limited to `juescobare.com`, expires in a year) and `CLOUDFLARE_ACCOUNT_ID` set. Tests now read expected values from `src/content/` (84 E2E pass locally and with `CI=1`). Skills got the missing Backend and DevOps tabs, and the physics pile keeps its flow height so 20 pills fit on narrow desktops. Added `wrangler.jsonc`, `ci.yml`, `deploy.yml` and `release.yml`; the site URL defaults to `https://juescobare.com`.
 - Pending, in order:
-  1. Update the stale tests: 1 unit test and 21 E2E tests fail (55 pass, 4 skipped). Those reviewed expect replaced content (for example the slugs `tienda-headless` and `panel-de-reservas` in `meta.spec.ts`, `pages`, `sections`, `seo`, `nav`, `mobile` and `a11y` specs); the suite was not run without the content changes. `a11y.spec.ts` passes but now scans the not-found page.
-  2. Owner decisions on TicketBoost: retake the screenshots in Spanish (they are in English; needs its GLPI containers), and keep category `lab` or move it to `javascript` (that filter has no featured projects).
-  3. Add the work experience the owner will provide (missing from LinkedIn).
-  4. Decide whether to hide the "Ver archivo completo" link: the archive now lists the same four projects as the home page.
-  5. Fix the experience year counter under reduced motion: it shows "00" because `showYear` only runs inside the motion branch.
-- Known gaps, by design: the Contact curtain-from-below entrance is not built (the body theme crossfade stands in for it); the About section has no CV link; the portrait and the images of every project except Vue Warden, TicketBoost and Polla mundialista are placeholders (`ProjectVisual`, striped blocks); their screenshots are WebP files in `public/projects/<slug>/` without AVIF or `srcset` variants; the site URL defaults to `https://juanescobar.example.com` until `VITE_SITE_URL` is set.
+  1. First deploy and its checks (see "Next step"). If Wrangler rejects the custom domain or the preview alias, the token may need more zone permissions, or the account a `workers.dev` subdomain (opening Workers & Pages once in the dashboard creates it).
+  2. Optional: `www.juescobare.com` redirect to the apex (DNS record plus a Redirect Rule in the dashboard) and Email Routing for an address like `hola@juescobare.com` to use in `profile.email`.
+  3. Protecting `main` needs GitHub Pro or a public repository: branch protection is not enforced on private repositories on the free plan.
+  4. Owner decisions on TicketBoost: retake the screenshots in Spanish (they are in English; needs its GLPI containers), and keep category `lab` or move it to `javascript` (that filter has no featured projects).
+  5. Add the work experience the owner will provide (missing from LinkedIn).
+  6. Decide whether to hide the "Ver archivo completo" link: the archive now lists the same four projects as the home page.
+  7. Fix the experience year counter under reduced motion: it shows "00" because `showYear` only runs inside the motion branch.
+  8. VPS portability (Nginx or Caddy config and a disabled rsync job), then `pnpm release` to close Phase 6.
+- Known gaps, by design: the Contact curtain-from-below entrance is not built (the body theme crossfade stands in for it); the About section has no CV link; the portrait and the images of every project except Vue Warden, TicketBoost and Polla mundialista are placeholders (`ProjectVisual`, striped blocks); their screenshots are WebP files in `public/projects/<slug>/` without AVIF or `srcset` variants.
 - Things to know:
+  - Deployment: Cloudflare Workers static assets (`wrangler.jsonc`, no Worker code). `html_handling: auto-trailing-slash` maps `/proyectos` to `proyectos.html`; `not_found_handling: 404-page` serves `dist/404.html` with a 404 status. Production is only on the custom domain (`workers_dev: false`); pull requests get a `pr-<number>` preview alias on `workers.dev` with an `X-Robots-Tag: noindex` header written to `dist/_headers` by the workflow. Production deploys only after the CI jobs pass on `main` (or on a manual `workflow_dispatch`); a pushed `vX.Y.Z` tag creates a GitHub Release from its `CHANGELOG.md` section. To serve `dist/` locally as production does: `pnpm build` then `pnpm exec wrangler dev`.
+  - Installing or updating dependencies while `pnpm dev` runs makes Vite re-optimize and serve stale chunks; E2E then fails almost everywhere because Playwright reuses that server. Restart the dev server.
+  - Keep tests free of literal content: import the expected slugs, titles, counts and email from `src/content/`.
   - A project gets real images through `images` in `src/content/projects.ts` (cover, 680x440 preview and gallery, with Spanish alt text and captions). Without it, the striped placeholders are drawn. Keep image paths as strings pointing to `public/`: `vite.config.ts` loads the content files.
   - A project with an empty `results` array has no "Resultados" section in its case study (currently `lithium-nvim`).
   - The Polla mundialista screenshots (2026-12-07) come from the owner's test polla "Polla 2026" on zeapps.dev, filled with sample predictions while its deadline was briefly reopened (restored to 2026-10-30 09:29). The owner's email and phone are blurred and the invite code is masked; do the same on any retake.
