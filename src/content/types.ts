@@ -49,7 +49,8 @@ export interface ExperienceItem {
   stack: string[]
 }
 
-export type SkillCategoryId = 'frontend' | 'animation' | 'tooling' | 'practices'
+export type SkillCategoryId =
+  'frontend' | 'backend' | 'devops' | 'animation' | 'tooling' | 'practices'
 
 export interface Skill {
   name: string
