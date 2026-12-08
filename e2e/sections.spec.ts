@@ -1,4 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { experience } from '../src/content/experience'
+import { profile } from '../src/content/profile'
+import { featuredProjects } from '../src/content/projects'
+import { skills } from '../src/content/skills'
+
+const inCategory = (id: string) => skills.filter((skill) => skill.category === id).length
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('portfolio:loader-seen', '1'))
@@ -22,16 +28,19 @@ test('with reduced motion the hero stays static and readable', async ({ page }) 
 
 test('projects can be filtered and open their page', async ({ page }) => {
   await page.goto('/proyectos')
-  await expect(page.locator('.row')).toHaveCount(4)
+  const target = featuredProjects[featuredProjects.length - 1]!
+  await expect(page.locator('.row')).toHaveCount(featuredProjects.length)
 
   await page.getByRole('button', { name: /^Vue \(/ }).click()
-  await expect(page.locator('.row')).toHaveCount(2)
+  await expect(page.locator('.row')).toHaveCount(
+    featuredProjects.filter((project) => project.category === 'vue').length,
+  )
   await page.getByRole('button', { name: /^Todos/ }).click()
-  await expect(page.locator('.row')).toHaveCount(4)
+  await expect(page.locator('.row')).toHaveCount(featuredProjects.length)
 
-  await page.getByRole('link', { name: /Panel de reservas/ }).click()
-  await expect(page).toHaveURL(/\/proyectos\/panel-de-reservas$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Panel de reservas')
+  await page.getByRole('link', { name: target.title }).click()
+  await expect(page).toHaveURL(new RegExp(`/proyectos/${target.slug}$`))
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(target.title)
 })
 
 test('an unknown project slug says so instead of crashing', async ({ page }) => {
@@ -42,14 +51,14 @@ test('an unknown project slug says so instead of crashing', async ({ page }) => 
 test('the skills category highlights its pills', async ({ page }) => {
   await page.goto('/habilidades')
   const solid = page.locator('.pill.is-solid')
-  await expect(solid).toHaveCount(6)
+  await expect(solid).toHaveCount(inCategory('frontend'))
   await page.getByRole('button', { name: /Animación/ }).click()
-  await expect(solid).toHaveCount(3)
+  await expect(solid).toHaveCount(inCategory('animation'))
 })
 
 test('experience items expand and collapse', async ({ page }) => {
   await page.goto('/experiencia')
-  const second = page.getByRole('button', { name: /Agencia Vértice/ })
+  const second = page.getByRole('button', { name: experience[1]!.role })
   await second.scrollIntoViewIfNeeded()
   await expect(second).toHaveAttribute('aria-expanded', 'false')
   await second.click()
@@ -65,9 +74,7 @@ test('clicking the email copies it and confirms', async ({ page, context }) => {
   await copy.scrollIntoViewIfNeeded()
   await copy.click()
   await expect(copy).toContainText('¡Copiado!')
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'hola@juanescobar.example.com',
-  )
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.email)
 })
 
 test('no section causes horizontal overflow', async ({ page }) => {

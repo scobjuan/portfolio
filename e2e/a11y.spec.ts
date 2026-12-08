@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
+import { projects } from '../src/content/projects'
 
-const PAGES = ['/', '/archivo', '/proyectos/panel-de-reservas']
+const PAGES = ['/', '/archivo', ...projects.map((project) => `/proyectos/${project.slug}`)]
 
 for (const path of PAGES) {
   test(`${path} has no serious accessibility violations`, async ({ page }) => {

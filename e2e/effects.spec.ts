@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { skills } from '../src/content/skills'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('portfolio:loader-seen', '1'))
@@ -24,7 +25,7 @@ test.describe('desktop effects', () => {
         return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
       }),
     )
-    expect(centers).toHaveLength(16)
+    expect(centers).toHaveLength(skills.length)
     for (const center of centers) {
       expect(center.x).toBeGreaterThan(box!.x)
       expect(center.x).toBeLessThan(box!.x + box!.width)

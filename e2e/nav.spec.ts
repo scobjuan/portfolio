@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test'
+import { projects } from '../src/content/projects'
+
+const projectPath = `/proyectos/${projects[0]!.slug}`
 
 // Desktop navigation only: on mobile the links live in the menu (see menu.spec.ts).
 test.beforeEach(async ({ page }) => {
@@ -17,12 +20,12 @@ test('clicking a nav link scrolls to its section and keeps the URL', async ({ pa
 })
 
 test('the header keeps Proyectos active on a project page', async ({ page }) => {
-  await page.goto('/proyectos/tienda-headless')
+  await page.goto(projectPath)
   await expect(page.locator('.header__link[aria-current="true"]')).toHaveText(/Proyectos/)
 })
 
 test('leaving a project for a home section lands on that section', async ({ page }) => {
-  await page.goto('/proyectos/panel-de-reservas')
+  await page.goto(projectPath)
   await page
     .getByRole('link', { name: /Contacto/ })
     .first()

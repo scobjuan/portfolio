@@ -17,8 +17,9 @@ describe('route meta helpers', () => {
   })
 
   it('labels project pages with the project title', () => {
-    const page = route('/proyectos/tienda-headless', {}, { slug: 'tienda-headless' })
-    expect(getRouteLabel(page as never)).toBe('Tienda headless')
+    const project = projects[0]!
+    const page = route(`/proyectos/${project.slug}`, {}, { slug: project.slug })
+    expect(getRouteLabel(page as never)).toBe(project.title)
   })
 
   it('shares one view key across home sections but not across pages', () => {
@@ -37,9 +38,9 @@ describe('project content', () => {
     expect(getNextProject('missing')).toBeUndefined()
   })
 
-  it('features a subset of the archive and keeps slugs unique', () => {
+  it('features part or all of the archive and keeps slugs unique', () => {
     expect(featuredProjects.length).toBeGreaterThan(0)
-    expect(featuredProjects.length).toBeLessThan(projects.length)
+    expect(featuredProjects.length).toBeLessThanOrEqual(projects.length)
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length)
   })
 })

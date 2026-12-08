@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { projects } from '../src/content/projects'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('portfolio:loader-seen', '1'))
@@ -16,9 +17,10 @@ test('the archive sets its own title, description and canonical URL', async ({ p
 })
 
 test('a project page uses the project in its title and social preview', async ({ page }) => {
-  await page.goto('/proyectos/tienda-headless')
-  await expect(page).toHaveTitle('Tienda headless | Juan Escobar')
-  expect(await meta(page, 'meta[property="og:description"]')).toContain('catálogo desacoplado')
+  const project = projects[0]!
+  await page.goto(`/proyectos/${project.slug}`)
+  await expect(page).toHaveTitle(`${project.title} | Juan Escobar`)
+  expect(await meta(page, 'meta[property="og:description"]')).toBe(project.summary)
   expect(await meta(page, 'meta[property="og:image"]')).toMatch(/\/og-image\.png$/)
 })
 
