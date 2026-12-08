@@ -19,7 +19,7 @@ export const profile: Profile = {
   about:
     'Desarrollo web, pero lo que me gusta es todo el desarrollo: aprendo lo que cada proyecto necesite, incluso si toca cambiar de framework. Fuera del trabajo suelo estar en la terminal, con Arch y Vim.',
   stats: [
-    { value: 5, suffix: '+', label: 'Años construyendo web' },
+    { value: 4, suffix: '+', label: 'Años construyendo web' },
     { value: 12, suffix: '', label: 'Proyectos publicados' },
   ],
   social: [
