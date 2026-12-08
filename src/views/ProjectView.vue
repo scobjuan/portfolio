@@ -157,7 +157,7 @@ useMotion(root, ({ motion }, ctx) => {
         </div>
       </div>
 
-      <section class="project__results" data-reveal>
+      <section v-if="project.results.length" class="project__results" data-reveal>
         <h2>Resultados</h2>
         <ol>
           <li v-for="(result, index) in project.results" :key="result">

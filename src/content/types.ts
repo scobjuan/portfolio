@@ -29,6 +29,7 @@ export interface Project {
   role: string
   challenge: string
   solution: string
+  /** Leave empty to hide the "Resultados" section of the case study. */
   results: string[]
   links: { live?: string; repo?: string }
   /** Hue (0-360) used to tint the placeholder preview of projects without images. */
