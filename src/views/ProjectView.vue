@@ -43,16 +43,19 @@ useMotion(root, ({ motion }, ctx) => {
       gsap.to(title, { yPercent: 0, duration: 1.1, ease: EASE_OUT })
       gsap.to(intro, { opacity: 1, y: 0, duration: 1, stagger: 0.1, delay: 0.3, ease: EASE_OUT })
       gsap.to(cover, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.inOut', delay: 0.2 })
-      // The cover drifts slightly slower than the page.
-      gsap.fromTo(
-        coverInner,
-        { yPercent: -6 },
-        {
-          yPercent: 6,
-          ease: 'none',
-          scrollTrigger: { trigger: cover, start: 'top bottom', end: 'bottom top', scrub: true },
-        },
-      )
+      // A placeholder cover drifts slightly slower than the page. Screenshots stay
+      // whole, because the drift needs an oversized (cropped) image.
+      if (!project.value?.images) {
+        gsap.fromTo(
+          coverInner,
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: { trigger: cover, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        )
+      }
       ScrollTrigger.refresh()
     }),
   )
@@ -107,8 +110,17 @@ useMotion(root, ({ motion }, ctx) => {
         </div>
       </dl>
 
-      <div class="project__cover">
-        <ProjectVisual :hue="project.hue" label="[Imagen principal · 16:9]" ratio="16 / 8" />
+      <div class="project__cover" :class="{ 'project__cover--image': project.images }">
+        <img
+          v-if="project.images"
+          class="project__shot"
+          :src="project.images.cover.src"
+          :alt="project.images.cover.alt"
+          :width="project.images.cover.width"
+          :height="project.images.cover.height"
+          fetchpriority="high"
+        />
+        <ProjectVisual v-else :hue="project.hue" label="[Imagen principal · 16:9]" ratio="16 / 8" />
       </div>
 
       <section class="project__story">
@@ -122,7 +134,21 @@ useMotion(root, ({ motion }, ctx) => {
         </div>
       </section>
 
-      <div class="project__gallery">
+      <div v-if="project.images" class="project__gallery">
+        <figure v-for="image in project.images.gallery" :key="image.src" data-reveal>
+          <img
+            class="project__shot"
+            :src="image.src"
+            :alt="image.alt"
+            :width="image.width"
+            :height="image.height"
+            loading="lazy"
+          />
+          <figcaption>{{ image.caption }}</figcaption>
+        </figure>
+      </div>
+
+      <div v-else class="project__gallery">
         <div data-reveal>
           <ProjectVisual :hue="project.hue + 20" label="[Detalle 1 · 4:3]" ratio="4 / 3" />
         </div>
@@ -252,8 +278,16 @@ useMotion(root, ({ motion }, ctx) => {
   border-radius: var(--radius-card);
 }
 
-.project__cover > * {
+.project__cover:not(.project__cover--image) > * {
   scale: 1.12;
+}
+
+.project__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  border-radius: var(--radius-card);
 }
 
 .project__story {
@@ -282,6 +316,23 @@ useMotion(root, ({ motion }, ctx) => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+}
+
+.project__gallery figure {
+  margin: 0;
+}
+
+/* An odd last screenshot takes the whole row. */
+.project__gallery figure:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.project__gallery figcaption {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .project__results ol {

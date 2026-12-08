@@ -63,7 +63,21 @@ useMotion(root, ({ motion }, ctx) => {
           @pointerenter="emit('activate', project.slug)"
           @focus="emit('activate', project.slug)"
         >
-          <span class="row__thumb" aria-hidden="true" :style="{ '--hue': project.hue }"></span>
+          <img
+            v-if="project.images"
+            class="row__thumb"
+            :src="project.images.preview"
+            alt=""
+            width="680"
+            height="440"
+            loading="lazy"
+          />
+          <span
+            v-else
+            class="row__thumb"
+            aria-hidden="true"
+            :style="{ '--hue': project.hue }"
+          ></span>
           <span class="row__index">{{ String(index + 1).padStart(2, '0') }}</span>
           <span class="row__mask"
             ><span class="row__title">{{ project.title }}</span></span
@@ -186,7 +200,9 @@ useMotion(root, ({ motion }, ctx) => {
   .row__thumb {
     display: block;
     grid-area: thumb;
+    width: 100%;
     height: 200px;
+    object-fit: cover;
     border-radius: var(--radius-card);
     background: repeating-linear-gradient(
       135deg,

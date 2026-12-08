@@ -130,8 +130,16 @@ useMotion(root, ({ motion, fine }) => {
       aria-hidden="true"
       :style="{ '--hue': activeProject?.hue ?? 72 }"
     >
-      <span class="preview__label">[Captura del proyecto · 16:10]</span>
-      <span class="preview__name">{{ activeProject?.title }}</span>
+      <img
+        v-if="activeProject?.images"
+        class="preview__image"
+        :src="activeProject.images.preview"
+        alt=""
+      />
+      <template v-else>
+        <span class="preview__label">[Captura del proyecto · 16:10]</span>
+        <span class="preview__name">{{ activeProject?.title }}</span>
+      </template>
     </div>
   </section>
 </template>
@@ -221,6 +229,14 @@ useMotion(root, ({ motion, fine }) => {
   overflow: hidden;
 }
 
+.preview__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* The WebGL canvas covers the CSS placeholder once it is ready. */
 .preview :deep(.preview__canvas) {
   position: absolute;
@@ -230,6 +246,7 @@ useMotion(root, ({ motion, fine }) => {
   border-radius: inherit;
 }
 
+.preview.has-webgl .preview__image,
 .preview.has-webgl .preview__label,
 .preview.has-webgl .preview__name {
   visibility: hidden;

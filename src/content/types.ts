@@ -1,5 +1,21 @@
 export type ProjectCategory = 'vue' | 'javascript' | 'lab'
 
+export interface ProjectImage {
+  /** Path under `public/`. */
+  src: string
+  alt: string
+  caption: string
+  width: number
+  height: number
+}
+
+export interface ProjectImages {
+  cover: ProjectImage
+  /** 680x440 crop used by the hover preview and the mobile thumbnail. */
+  preview: string
+  gallery: ProjectImage[]
+}
+
 export interface Project {
   slug: string
   title: string
@@ -15,8 +31,9 @@ export interface Project {
   solution: string
   results: string[]
   links: { live?: string; repo?: string }
-  /** Hue (0-360) used to tint the placeholder preview until real images exist. */
+  /** Hue (0-360) used to tint the placeholder preview of projects without images. */
   hue: number
+  images?: ProjectImages
 }
 
 export interface ExperienceItem {

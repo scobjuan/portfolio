@@ -1,9 +1,11 @@
 import gsap from 'gsap'
 import type { Project } from '@/content/types'
 
+type PreviewProject = Pick<Project, 'slug' | 'title' | 'hue' | 'images'>
+
 export interface PreviewGL {
   /** Cross-fades to the given project with a distortion burst. */
-  setProject: (project: Pick<Project, 'slug' | 'title' | 'hue'>) => void
+  setProject: (project: PreviewProject) => void
   /** Pointer speed in pixels per frame; drives the wave and the RGB split. */
   setVelocity: (speed: number) => void
   /** Renders only while the preview is visible. */
@@ -56,8 +58,8 @@ const fragment = /* glsl */ `
   }
 `
 
-/** Draws the placeholder card (hue stripes, label, title) until real images exist. */
-function drawCard(project: Pick<Project, 'title' | 'hue'>, width: number, height: number) {
+/** Draws the placeholder card (hue stripes, label, title) of projects without images. */
+function drawCard(project: PreviewProject, width: number, height: number) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -79,6 +81,9 @@ function drawCard(project: Pick<Project, 'title' | 'hue'>, width: number, height
   ctx.fillStyle = `hsl(${project.hue} 35% 17%)`
   ctx.fillRect(0, 0, width, height)
   ctx.globalCompositeOperation = 'source-over'
+
+  // The screenshot replaces the stripes once it has loaded; no placeholder text meanwhile.
+  if (project.images) return canvas
 
   ctx.fillStyle = '#fff'
   ctx.font = '22px "JetBrains Mono Variable", monospace'
@@ -110,11 +115,21 @@ export async function mountProjectPreviewGL(box: HTMLElement): Promise<PreviewGL
   resize.observe(box)
 
   const textures = new Map<string, InstanceType<typeof Texture>>()
-  const textureFor = (project: Pick<Project, 'slug' | 'title' | 'hue'>) => {
+  const textureFor = (project: PreviewProject) => {
     let texture = textures.get(project.slug)
     if (!texture) {
-      texture = new Texture(gl, { image: drawCard(project, 680, 440), generateMipmaps: false })
-      textures.set(project.slug, texture)
+      const card = drawCard(project, 680, 440)
+      const created = new Texture(gl, { image: card, generateMipmaps: false })
+      if (project.images) {
+        const image = new Image()
+        image.onload = () => {
+          card.getContext('2d')?.drawImage(image, 0, 0, card.width, card.height)
+          created.needsUpdate = true
+        }
+        image.src = project.images.preview
+      }
+      textures.set(project.slug, created)
+      texture = created
     }
     return texture
   }
