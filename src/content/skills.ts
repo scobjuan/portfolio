@@ -2,6 +2,8 @@ import type { Skill, SkillCategory } from './types'
 
 export const skillCategories: SkillCategory[] = [
   { id: 'frontend', label: 'Frontend' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'devops', label: 'DevOps' },
   { id: 'animation', label: 'Animación' },
   { id: 'tooling', label: 'Herramientas' },
   { id: 'practices', label: 'Prácticas' },
