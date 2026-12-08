@@ -69,7 +69,8 @@
     "vite-ssg": "^28.3.0",
     "vitest": "^4.1.11",
     "vue-eslint-parser": "^10.4.1",
-    "vue-tsc": "^3.3.11"
+    "vue-tsc": "^3.3.11",
+    "wrangler": "^4.171.1"
   },
   "engines": {
     "node": ">=24.12.0"

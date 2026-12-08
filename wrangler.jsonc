@@ -1,0 +1,17 @@
+{
+  // Cloudflare Workers static assets: serves the prerendered dist/ without any Worker code.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // /proyectos serves proyectos.html, /proyectos/vue-warden serves proyectos/vue-warden.html.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get dist/404.html with a 404 status.
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "juescobare.com", "custom_domain": true }],
+  // Production lives only on the custom domain; pull request previews use workers.dev aliases.
+  "workers_dev": false,
+  "preview_urls": true,
+}
