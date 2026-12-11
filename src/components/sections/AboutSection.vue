@@ -120,7 +120,7 @@ useMotion(root, ({ motion, fine }) => {
           <span class="about__label">{{ stat.label }}</span>
         </div>
         <div class="about__stat about__stat--text">
-          <p>Base en {{ profile.location }}. Trabajo en remoto, en español e inglés.</p>
+          <p>Base en {{ profile.location }}. Trabajo en remoto, en español.</p>
           <RouterLink class="about__link" to="/experiencia">Ver experiencia ↓</RouterLink>
         </div>
       </div>
