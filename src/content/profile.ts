@@ -17,7 +17,7 @@ export const profile: Profile = {
   email: 'scobjuan@gmail.com',
   availability: 'Disponible para proyectos',
   about:
-    'Desarrollo web, pero lo que me gusta es todo el desarrollo: aprendo lo que cada proyecto necesite, incluso si toca cambiar de framework. Fuera del trabajo suelo estar en la terminal, con Arch y Vim.',
+    'Desarrollador web por oficio, curioso por cualquier otra forma de crear software. Aprendo lo que cada proyecto necesite, aunque eso signifique cambiar de stack o empezar desde cero. Fuera del trabajo vivo en la terminal, entre Arch y Neovim.',
   stats: [
     { value: 4, suffix: '+', label: 'Años construyendo web' },
     { value: 12, suffix: '', label: 'Proyectos publicados' },
