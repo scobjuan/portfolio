@@ -64,5 +64,5 @@ test('unknown pages are kept out of search results', async ({ page }) => {
   await page.goto('/no-existe')
   expect(await meta(page, 'meta[name="robots"]')).toBe('noindex')
   await expect(page).toHaveTitle(`Página no encontrada | ${profile.name}`)
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0)
+  expect(await schemaTypes(page)).toEqual(['Person', 'WebSite'])
 })

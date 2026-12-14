@@ -9,7 +9,8 @@ import MobileMenu from '@/components/layout/MobileMenu.vue'
 import PageTransition from '@/components/layout/PageTransition.vue'
 import { useRoute } from 'vue-router'
 import { profile } from '@/content/profile'
-import { fullTitle, siteUrl, useSeo } from '@/composables/useSeo'
+import { fullTitle, schemaContext, siteUrl, useSeo } from '@/composables/useSeo'
+import { siteSchema } from '@/seo/schema'
 import { destroyLenis, initLenis } from '@/composables/useLenis'
 import { cancelPageTransition, enterPage, leavePage } from '@/composables/usePageTransition'
 import { getRouteLabel, getRouteTheme, getViewKey } from '@/router/meta'
@@ -32,7 +33,9 @@ useHead({
 })
 
 // Defaults; each view sets its own title, description, image and structured data.
-useSeo({ description: profile.seo.description })
+// The base graph keeps one keyed JSON-LD script on every page, so the client replaces the
+// prerendered one even when a host serves another page's HTML (SPA fallback).
+useSeo({ description: profile.seo.description, schema: siteSchema(schemaContext) })
 
 // The route is already the destination when the old view starts leaving.
 function onLeave(el: Element, done: () => void) {

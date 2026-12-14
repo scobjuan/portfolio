@@ -12,6 +12,7 @@ import {
   personId,
   projectSchema,
   serializeSchema,
+  siteSchema,
   type SchemaContext,
 } from '../seo/schema'
 
@@ -34,6 +35,10 @@ describe('schema', () => {
     const external = profile.social.filter((link) => link.href.startsWith('http'))
     expect(person.sameAs).toEqual(external.map((link) => link.href))
     expect(person.knowsAbout).toHaveLength(skills.length)
+  })
+
+  it('keeps only the owner and the site on pages without their own graph', () => {
+    expect(nodes(siteSchema(ctx)).map((node) => node['@type'])).toEqual(['Person', 'WebSite'])
   })
 
   it('marks the home page as the profile of the owner', () => {

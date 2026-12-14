@@ -80,6 +80,11 @@ function graph(ctx: SchemaContext, nodes: Node[]): Node {
   }
 }
 
+/** Pages without their own graph (the 404 page): only the owner and the site. */
+export function siteSchema(ctx: SchemaContext): Node {
+  return graph(ctx, [])
+}
+
 /** Home page: a profile page about the owner. */
 export function homeSchema(ctx: SchemaContext, title: string): Node {
   const url = `${ctx.siteUrl}/`
