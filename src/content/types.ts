@@ -25,6 +25,8 @@ export interface Project {
   featured: boolean
   stack: string[]
   summary: string
+  /** Short descriptive phrase appended to the title in search results, such as "atajos de teclado para GLPI". */
+  headline: string
   /** Case study copy. */
   role: string
   challenge: string
@@ -75,8 +77,17 @@ export interface SocialLink {
   href: string
 }
 
+export interface PostalAddress {
+  locality: string
+  region: string
+  /** ISO 3166-1 alpha-2 code. */
+  country: string
+}
+
 export interface Profile {
   name: string
+  /** Other names the owner is known by online (handles, full name), for search engines. */
+  alternateNames: string[]
   firstName: string
   lastName: string
   role: string
@@ -84,11 +95,14 @@ export interface Profile {
   /** Terms inside `tagline` drawn in the accent color. */
   taglineHighlights: string[]
   location: string
+  address: PostalAddress
   /** IANA time zone used for the live local-time label. */
   timeZone: string
   email: string
   availability: string
   about: string
+  /** Search result title and description of the home page. */
+  seo: { title: string; description: string }
   stats: Stat[]
   social: SocialLink[]
   marquee: string[]

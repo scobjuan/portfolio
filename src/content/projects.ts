@@ -16,6 +16,7 @@ export const projects: Project[] = [
     featured: true,
     stack: ['Vue 3', 'TypeScript', 'Vue Router', 'Vite', 'Vitest', 'Playwright', 'pnpm'],
     hue: 72,
+    headline: 'control de acceso para Vue 3',
     summary:
       'Librería de control de acceso declarativo para Vue 3: oculta, deshabilita o bloquea páginas, secciones e inputs según la respuesta del backend.',
     role: 'Autoría y mantenimiento',
@@ -67,6 +68,7 @@ export const projects: Project[] = [
     year: 2026,
     featured: true,
     stack: ['GLPI', 'PHP', 'TypeScript', 'Vite', 'PHPUnit', 'Vitest', 'Playwright'],
+    headline: 'atajos de teclado para GLPI',
     summary:
       'Plugin de código abierto para GLPI 11 y 12 que lleva la gestión de tickets al teclado: un toque en Ctrl abre un panel y una sola tecla ejecuta la acción.',
     hue: 232,
@@ -140,6 +142,7 @@ export const projects: Project[] = [
     year: 2026,
     featured: true,
     stack: ['Laravel', 'Vue 3', 'Inertia.js', 'MySQL', 'Docker'],
+    headline: 'app para el Mundial 2026',
     summary:
       'Aplicación web para organizar pollas del Mundial 2026: pronósticos por partido, posiciones y puntajes.',
     hue: 160,
@@ -195,6 +198,7 @@ export const projects: Project[] = [
     year: 2024,
     featured: true,
     stack: ['Lua', 'Neovim'],
+    headline: 'configuración de Neovim en Lua',
     summary:
       'Configuración personalizada de Neovim para optimizar el flujo de desarrollo con una experiencia eficiente y agradable a la vista.',
     hue: 18,
