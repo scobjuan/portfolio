@@ -7,7 +7,15 @@ import ProjectsSection from '@/components/sections/ProjectsSection.vue'
 import SkillsSection from '@/components/sections/SkillsSection.vue'
 import { useSectionRoute } from '@/composables/useSectionRoute'
 import { useSectionTheme } from '@/composables/useSectionTheme'
+import { DEFAULT_TITLE, schemaContext, useSeo } from '@/composables/useSeo'
+import { profile } from '@/content/profile'
+import { homeSchema } from '@/seo/schema'
 
+useSeo({
+  description: profile.seo.description,
+  type: 'profile',
+  schema: homeSchema(schemaContext, DEFAULT_TITLE),
+})
 useSectionTheme()
 useSectionRoute()
 </script>

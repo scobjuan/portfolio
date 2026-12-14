@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useSeo } from '@/composables/useSeo'
+import { schemaContext, useSeo } from '@/composables/useSeo'
+import { archiveSchema } from '@/seo/schema'
 import ProjectFilters from '@/components/ui/ProjectFilters.vue'
 import ProjectList from '@/components/ui/ProjectList.vue'
 import SectionLabel from '@/components/ui/SectionLabel.vue'
@@ -12,9 +13,13 @@ import { onPageReady } from '@/composables/usePageTransition'
 import gsap from 'gsap'
 
 usePageTheme('graphite')
+const title = 'Archivo de proyectos'
+const description =
+  'Todos los proyectos de Juan Escobar, desarrollador web: librerías para Vue 3, plugins, aplicaciones web y experimentos, del más reciente al más antiguo.'
 useSeo({
-  title: 'Archivo',
-  description: 'Todos los proyectos de Juan Escobar, del más reciente al más antiguo.',
+  title,
+  description,
+  schema: archiveSchema(schemaContext, { path: '/archivo', title, description }, projects),
 })
 
 const root = ref<HTMLElement | null>(null)

@@ -9,14 +9,12 @@ import MobileMenu from '@/components/layout/MobileMenu.vue'
 import PageTransition from '@/components/layout/PageTransition.vue'
 import { useRoute } from 'vue-router'
 import { profile } from '@/content/profile'
-import { useSeo, fullTitle } from '@/composables/useSeo'
-import { normalizeSiteUrl } from '@/seo/site'
+import { fullTitle, siteUrl, useSeo } from '@/composables/useSeo'
 import { destroyLenis, initLenis } from '@/composables/useLenis'
 import { cancelPageTransition, enterPage, leavePage } from '@/composables/usePageTransition'
 import { getRouteLabel, getRouteTheme, getViewKey } from '@/router/meta'
 
 const route = useRoute()
-const siteUrl = normalizeSiteUrl(import.meta.env.VITE_SITE_URL)
 // Home sections are anchors of one page, so they all point at the root.
 const canonical = computed(() => siteUrl + (route.meta.section ? '/' : route.path))
 
@@ -26,21 +24,15 @@ useHead({
   link: [{ rel: 'canonical', href: () => canonical.value }],
   meta: [
     { property: 'og:site_name', content: profile.name },
-    { property: 'og:type', content: 'website' },
     { property: 'og:locale', content: 'es_CO' },
     { property: 'og:url', content: () => canonical.value },
-    { property: 'og:image', content: `${siteUrl}/og-image.png` },
-    { property: 'og:image:width', content: '1200' },
-    { property: 'og:image:height', content: '630' },
-    { property: 'og:image:alt', content: `${profile.name}, ${profile.role.toLowerCase()}` },
     { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:image', content: `${siteUrl}/og-image.png` },
+    { name: 'author', content: profile.name },
   ],
 })
 
-useSeo({
-  description: `Portafolio de ${profile.name}, ${profile.role.toLowerCase()} con JavaScript y Vue 3.`,
-})
+// Defaults; each view sets its own title, description, image and structured data.
+useSeo({ description: profile.seo.description })
 
 // The route is already the destination when the old view starts leaving.
 function onLeave(el: Element, done: () => void) {
