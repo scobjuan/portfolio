@@ -87,7 +87,7 @@ useMotion(root, ({ motion, fine }) => {
 <template>
   <section id="about" ref="root" class="about" data-theme="bone">
     <div class="about__media">
-      <SectionLabel index="03" label="Sobre mí" />
+      <SectionLabel as="h2" index="03" label="Sobre mí" />
       <div ref="photo" class="about__photo">
         <div
           class="about__image"

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useSeo } from '@/composables/useSeo'
+import { DEFAULT_IMAGE, fullTitle, schemaContext, useSeo } from '@/composables/useSeo'
+import { projectOgImage } from '@/seo/images'
+import { projectSchema } from '@/seo/schema'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import ProjectVisual from '@/components/ui/ProjectVisual.vue'
@@ -16,10 +18,20 @@ const route = useRoute()
 const project = computed(() => getProject(String(route.params.slug)))
 const next = computed(() => getNextProject(String(route.params.slug)))
 
+const seoTitle = () =>
+  project.value ? `${project.value.title}: ${project.value.headline}` : 'Proyecto no encontrado'
 useSeo({
-  title: () => project.value?.title ?? 'Proyecto no encontrado',
+  title: seoTitle,
   description: () => project.value?.summary ?? 'Este proyecto no existe.',
-  noindex: false,
+  type: 'article',
+  image: () => (project.value ? projectOgImage(project.value) : DEFAULT_IMAGE),
+  schema: () =>
+    project.value &&
+    projectSchema(schemaContext, project.value, {
+      title: fullTitle(seoTitle()),
+      archivePath: '/archivo',
+      archiveTitle: 'Proyectos',
+    }),
 })
 
 const root = ref<HTMLElement | null>(null)
